@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArthaSetu AI — Autonomous Procurement Platform</title>
+<meta name="description" content="AI-powered autonomous procurement and agentic payments platform for Indian SMBs">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#020817;--bg-card:rgba(13,18,35,.88);--bg-glass:rgba(255,255,255,.03);--accent:#6366f1;--accent-glow:rgba(99,102,241,.35);--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--t1:#f1f5f9;--t2:#94a3b8;--t3:#475569;--r:16px;--rl:24px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#starfield{z-index:0}#particles{z-index:1}
+.blob{position:fixed;border-radius:50%;pointer-events:none;filter:blur(60px)}
+#b1{width:900px;height:900px;top:-200px;left:-200px;background:radial-gradient(circle,rgba(99,102,241,.13),transparent 70%);z-index:2;animation:bd1 25s ease-in-out infinite}
+#b2{width:700px;height:700px;bottom:-100px;right:-100px;background:radial-gradient(circle,rgba(6,182,212,.09),transparent 70%);z-index:2;animation:bd2 30s ease-in-out infinite}
+#b3{width:500px;height:500px;top:40%;left:40%;background:radial-gradient(circle,rgba(16,185,129,.08),transparent 70%);z-index:2;animation:bd3 20s ease-in-out infinite}
+.grid-overlay{position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(255,255,255,.015) 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(255,255,255,.015) 60px)}
+@keyframes bd1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,-40px) scale(1.1)}66%{transform:translate(-40px,60px) scale(.95)}}
+@keyframes bd2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-50px,40px) scale(1.08)}66%{transform:translate(40px,-50px) scale(.92)}}
+@keyframes bd3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-30px,-30px) scale(1.12)}}
+@keyframes float-card{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse-ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes radar{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes flip-in{from{transform:rotateX(-90deg) translateY(-20px);opacity:0}to{transform:rotateX(0) translateY(0);opacity:1}}
+@keyframes slide-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes badge-pop{0%{transform:scale(0) translateY(10px)}70%{transform:scale(1.1)}100%{transform:scale(1) translateY(0)}}
+@keyframes draw-svg{to{stroke-dashoffset:0}}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 20px var(--accent-glow)}50%{box-shadow:0 0 50px var(--accent-glow),0 0 100px var(--accent-glow)}}
+@keyframes logo-spin{to{transform:rotate(360deg)}}
+@keyframes count-ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.5);opacity:0}}
+@keyframes cube-rot{0%{transform:rotateX(0) rotateY(0)}100%{transform:rotateX(360deg) rotateY(360deg)}}
+@keyframes line-enter{from{width:0}to{width:100%}}
+@keyframes term-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+#navbar{position:sticky;top:0;z-index:1000;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;backdrop-filter:blur(30px) saturate(200%);background:rgba(2,8,23,.82);border-bottom:1px solid rgba(255,255,255,.06)}
+.logo-wrap{display:flex;align-items:center;gap:12px}
+.logo-svg{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;position:relative;animation:glow-pulse 3s ease-in-out infinite}
+.logo-ring{position:absolute;inset:-4px;border:1.5px solid rgba(99,102,241,.5);border-radius:14px;animation:logo-spin 4s linear infinite}
+.logo-text{font-size:18px;font-weight:800;background:linear-gradient(90deg,#f1f5f9,var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.logo-sub{font-size:11px;color:var(--t3);margin-top:1px}
+.nav-pills{display:flex;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);font-size:11px;font-weight:500;color:var(--t2)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot.green{background:var(--green);box-shadow:0 0 6px var(--green);animation:glow-pulse 2s infinite}
+.dot.red{background:var(--red)}
+.dot.amber{background:var(--amber);animation:glow-pulse 2s infinite}
+#steps{position:sticky;top:64px;z-index:999;padding:16px 24px;backdrop-filter:blur(20px);background:rgba(2,8,23,.7);border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;gap:0}
+.step-wrap{display:flex;align-items:center;gap:0}
+.step-dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;position:relative;cursor:default;transition:.3s;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.15),var(--t3) 50%,#0d1117);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.step-dot.active{background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.4),var(--accent) 50%,#1e1b4b);box-shadow:0 4px 20px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.3);animation:glow-pulse 2s infinite}
+.step-dot.done{background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.35),var(--green) 50%,#064e3b);box-shadow:0 4px 16px rgba(16,185,129,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.step-ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--accent);animation:count-ring 1.5s ease-out infinite;opacity:0}
+.step-dot.active .step-ring{opacity:1}
+.step-line{width:80px;height:2px;background:linear-gradient(90deg,var(--t3),transparent);opacity:.3;position:relative;overflow:hidden}
+.step-line.done{opacity:1;background:linear-gradient(90deg,var(--green),var(--accent))}
+.step-line.done::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:shimmer 1.5s ease-out forwards}
+.step-info{display:flex;flex-direction:column;align-items:center;gap:4px}
+.step-label{font-size:10px;color:var(--t3);margin-top:6px;text-align:center;white-space:nowrap}
+.step-dot.active+.step-label,.step-dot.active~.step-label{color:var(--t2)}
+#demo-banner{display:none;text-align:center;padding:8px 16px;background:rgba(245,158,11,.1);border-bottom:1px solid rgba(245,158,11,.2);font-size:12px;color:var(--amber)}
+main{position:relative;z-index:10;max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+.section{display:none;animation:slide-up .5s cubic-bezier(.23,1,.32,1) both}
+.section.visible{display:block}
+.glass-card{background:var(--bg-card);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.08);border-radius:var(--rl);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 20px 40px rgba(0,0,0,.4),0 0 80px rgba(99,102,241,.06);transition:transform .3s cubic-bezier(.23,1,.32,1),box-shadow .3s;margin-bottom:20px}
+.glass-card:nth-child(odd){animation:float-card 6s ease-in-out infinite}
+.glass-card:nth-child(even){animation:float-card 7s ease-in-out infinite 1s}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.card-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.card-icon.accent{background:rgba(99,102,241,.2);border:1px solid rgba(99,102,241,.3)}
+.card-icon.green{background:rgba(16,185,129,.2);border:1px solid rgba(16,185,129,.3)}
+.card-icon.cyan{background:rgba(6,182,212,.2);border:1px solid rgba(6,182,212,.3)}
+.card-title{font-size:15px;font-weight:700;color:var(--t1)}
+.card-sub{font-size:12px;color:var(--t3);margin-top:2px}
+.industry-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;margin-bottom:20px;scrollbar-width:none}
+.industry-row::-webkit-scrollbar{display:none}
+.ind-card{min-width:110px;padding:14px 10px;border-radius:14px;background:var(--bg-card);border:1px solid rgba(255,255,255,.07);cursor:pointer;text-align:center;transition:transform .3s cubic-bezier(.23,1,.32,1),box-shadow .3s,border-color .3s;flex-shrink:0}
+.ind-card:hover{transform:translateY(-4px) scale(1.04);border-color:var(--accent)}
+.ind-card.active{border-color:var(--accent);box-shadow:0 0 20px var(--accent-glow);transform:scale(1.05)}
+.ind-card .em{font-size:26px;margin-bottom:6px;display:block}
+.ind-card .nm{font-size:11px;font-weight:600;color:var(--t2)}
+textarea{width:100%;background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:16px 18px;font-size:15px;color:var(--t1);resize:vertical;min-height:88px;font-family:inherit;transition:border-color .3s,box-shadow .3s;outline:none}
+textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.15),inset 0 0 20px rgba(99,102,241,.05)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{padding:6px 13px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:12px;color:var(--t2);cursor:pointer;transition:.25s}
+.chip:hover{background:rgba(99,102,241,.15);border-color:var(--accent);transform:translateY(-2px);color:var(--t1)}
+.btn-row{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.btn-primary{position:relative;padding:0 28px;height:52px;background:linear-gradient(135deg,var(--accent),#7c3aed);border:none;border-radius:14px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:.3s;overflow:visible;min-width:260px}
+.btn-primary::before,.btn-primary::after,.btn-extra{content:'';position:absolute;inset:-1px;border-radius:15px;border:2px solid var(--accent);pointer-events:none;animation:count-ring 2s ease-out infinite}
+.btn-primary::after{animation-delay:.7s}
+.btn-extra{animation-delay:1.4s}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(99,102,241,.5)}
+.btn-ghost{padding:0 20px;height:52px;background:none;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:var(--t2);font-size:14px;font-weight:500;cursor:pointer;transition:.25s}
+.btn-ghost:hover{border-color:var(--red);color:var(--red)}
+.char-count{font-size:11px;color:var(--t3);margin-left:auto}
+.badges-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.badge{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid rgba(99,102,241,.25);background:rgba(99,102,241,.1);color:var(--t2);animation:badge-pop .4s cubic-bezier(.34,1.56,.64,1) both}
+.terminal{background:#0d1117;border-radius:14px;padding:22px;font-family:'JetBrains Mono',monospace;font-size:12.5px;min-height:200px;position:relative;overflow:hidden}
+.term-topbar{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.term-dot{width:12px;height:12px;border-radius:50%}
+.term-title{font-size:11px;color:var(--t3);margin-left:8px}
+.term-line{animation:term-in .25s ease both;margin:3px 0;line-height:1.7}
+.term-proc{color:#22d3ee}.term-ok{color:#4ade80}.term-sep{color:var(--t3)}
+.term-hi{color:#4ade80;font-size:15px;font-weight:700}
+.term-cursor{display:inline-block;width:8px;height:14px;background:var(--green);margin-left:4px;animation:blink 1s infinite;vertical-align:middle}
+.spin-icon{display:inline-block;animation:spin 1s linear infinite}
+.table-wrap{overflow-x:auto;border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:720px}
+thead th{padding:12px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:.25s;animation:flip-in .5s cubic-bezier(.34,1.56,.64,1) both}
+tbody tr:hover{background:rgba(255,255,255,.04);transform:translateX(3px)}
+tbody tr.best-row{background:rgba(99,102,241,.08);position:relative;overflow:hidden}
+tbody tr.best-row::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%);background-size:200% 100%;animation:shimmer 2.5s linear infinite;pointer-events:none}
+td{padding:12px 14px;font-size:13px;color:var(--t2);vertical-align:middle}
+.sup-name{font-size:13px;font-weight:600;color:var(--t1)}
+.sup-type{font-size:11px;color:var(--t3)}
+.score-bar-wrap{width:70px}
+.score-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:3px}
+.score-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--cyan));width:0%;transition:width 1s ease-out;box-shadow:0 0 6px var(--accent-glow)}
+.score-num{font-size:11px;color:var(--t2)}
+.status-badge{padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;display:inline-block}
+.status-badge.best{background:rgba(99,102,241,.25);color:#a5b4fc;border:1px solid rgba(99,102,241,.4);box-shadow:0 0 10px rgba(99,102,241,.3)}
+.status-badge.good{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(16,185,129,.3)}
+.status-badge.fair{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.25)}
+.stars{color:var(--amber);font-size:12px}
+.ai-panel{position:relative;overflow:hidden}
+.radar-sweep{position:absolute;width:300px;height:300px;top:-60px;right:-60px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent,rgba(99,102,241,.06) 20deg,transparent 21deg);animation:radar 4s linear infinite}
+.reasoning-text{font-size:15px;line-height:1.85;color:var(--t1);position:relative;z-index:2}
+.stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:18px}
+.stat-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 10px;text-align:center;transition:.3s}
+.stat-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.stat-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.stat-value{font-size:17px;font-weight:700;color:var(--t1)}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.pay-field{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px 16px}
+.pay-field label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px}
+.pay-field .val{font-size:14px;font-weight:600;color:var(--t1)}
+#pay-btn-wrap{position:relative;margin-top:4px}
+#pay-btn{width:100%;height:64px;background:linear-gradient(135deg,var(--green),#059669);border:none;border-radius:16px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;transition:.4s;box-shadow:0 8px 32px rgba(16,185,129,.35),inset 0 1px 0 rgba(255,255,255,.12);position:relative;overflow:hidden}
+#pay-btn:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 16px 48px rgba(16,185,129,.5)}
+.pay-ring{position:absolute;inset:-3px;border-radius:18px;border:2px solid var(--green);pointer-events:none;animation:count-ring 2s ease-out infinite}
+.pay-ring:nth-child(2){animation-delay:.6s}
+.pay-ring:nth-child(3){animation-delay:1.2s}
+.cube{width:24px;height:24px;transform-style:preserve-3d;animation:cube-rot 1s linear infinite;position:absolute;left:50%;top:50%;transform-origin:center;margin:-12px 0 0 -12px}
+.face{position:absolute;width:24px;height:24px;border:1.5px solid rgba(16,185,129,.8);border-radius:3px;opacity:.85}
+.face.f{transform:translateZ(12px)}.face.b{transform:rotateY(180deg) translateZ(12px)}
+.face.l{transform:rotateY(-90deg) translateZ(12px)}.face.r{transform:rotateY(90deg) translateZ(12px)}
+.face.t{transform:rotateX(90deg) translateZ(12px)}.face.bo{transform:rotateX(-90deg) translateZ(12px)}
+.confirm-center{text-align:center;padding:20px 0}
+.check-svg{width:90px;height:90px;margin:0 auto 20px}
+.circle-path{fill:none;stroke:var(--green);stroke-width:3;stroke-dasharray:251;stroke-dashoffset:251;animation:draw-svg 1s ease forwards}
+.check-path{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:draw-svg .5s ease forwards .9s}
+.confirm-title{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;margin-bottom:8px}
+.txn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.txn-cell{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px 14px}
+.txn-cell label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px}
+.txn-cell .val{font-size:13px;font-weight:600;color:var(--t1);word-break:break-all}
+.txn-box{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.35);border-radius:10px;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#4ade80;margin:14px 0;position:relative}
+.copy-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:4px 10px;background:rgba(16,185,129,.2);border:1px solid rgba(16,185,129,.3);border-radius:6px;color:#4ade80;font-size:11px;cursor:pointer;transition:.2s}
+.copy-btn:hover{background:rgba(16,185,129,.35)}
+.supplier-row{display:grid;grid-template-columns:3fr 1fr 1fr 1fr 1fr 1.5fr .8fr;gap:12px;padding:16px 20px;align-items:start;border-bottom:1px solid rgba(255,255,255,.05);transition:background .2s}
+.supplier-row:last-child{border-bottom:none}
+.supplier-row:hover{background:rgba(255,255,255,.03)}
+.s-name{font-weight:600;font-size:14px;color:var(--t1)}
+.s-meta{font-size:11px;color:var(--t3);margin-top:2px}
+.s-contact{font-size:11px;color:var(--accent);margin-top:4px}
+.s-address{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px;line-height:1.3;max-width:280px}
+.s-val{font-size:13px;color:var(--t1);font-weight:500}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.metric-card{background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:12px;padding:16px;text-align:center}
+.metric-big{font-size:28px;font-weight:800;color:var(--accent);display:block}
+.metric-lbl{font-size:12px;color:var(--t3);margin-top:4px}
+.action-row{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.btn-outline{padding:12px 24px;border-radius:12px;border:1.5px solid rgba(255,255,255,.15);background:none;color:var(--t2);font-size:14px;font-weight:600;cursor:pointer;transition:.25s}
+.btn-outline:hover{border-color:var(--accent);color:var(--t1)}
+.btn-accent{padding:12px 24px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#7c3aed);border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.25s}
+.btn-accent:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--accent-glow)}
+.src-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:10px;font-size:11px;font-weight:500;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.25);color:#a5b4fc;margin-left:auto}
+.empty-state{text-align:center;padding:40px 20px;color:var(--t3);font-size:15px}
+.err-box{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:14px 18px;color:#fca5a5;font-size:13px;margin-bottom:16px;display:none}
+@media(max-width:768px){.stat-grid{grid-template-columns:repeat(2,1fr)}.txn-grid{grid-template-columns:repeat(2,1fr)}.pay-grid{grid-template-columns:1fr}.step-line{width:40px}.nav-pills .pill:nth-child(3){display:none}.btn-primary{min-width:unset;width:100%}}
+@media print{canvas,.blob,.grid-overlay,#navbar,#steps,.industry-row,.btn-row{display:none!important}body{background:#fff;color:#000}.glass-card{border:1px solid #ddd;box-shadow:none;animation:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<canvas id="particles"></canvas>
+<div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+<div class="grid-overlay"></div>
+<div id="demo-banner">🟡 Demo Mode — Backend offline. Running fully locally with built-in supplier database.</div>
+<nav id="navbar">
+  <div class="logo-wrap">
+    <div class="logo-svg">
+      <div class="logo-ring"></div>
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 2L4 12h6l-2 8 9-12h-6z" fill="#fff" opacity=".9"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">ArthaSetu AI</div>
+      <div class="logo-sub">Autonomous Procurement Platform</div>
+    </div>
+  </div>
+  <div class="nav-pills">
+    <div class="pill"><span class="dot" id="dot-bedrock"></span> AWS Bedrock</div>
+    <div class="pill"><span class="dot" id="dot-plural"></span> Plural Pay</div>
+    <div class="pill"><span class="dot green"></span> Live</div>
+  </div>
+</nav>
+<div id="steps">
+  <div class="step-info">
+    <div class="step-dot active" id="sd1"><div class="step-ring"></div>1</div>
+    <div class="step-label">Intent</div>
+  </div>
+  <div class="step-line" id="sl1"></div>
+  <div class="step-info">
+    <div class="step-dot" id="sd2">2</div>
+    <div class="step-label">AI Analysis</div>
+  </div>
+  <div class="step-line" id="sl2"></div>
+  <div class="step-info">
+    <div class="step-dot" id="sd3">3</div>
+    <div class="step-label">Payment</div>
+  </div>
+  <div class="step-line" id="sl3"></div>
+  <div class="step-info">
+    <div class="step-dot" id="sd4">4</div>
+    <div class="step-label">Confirmed</div>
+  </div>
+</div>
+<main>
+  <div id="err-box" class="err-box"></div>
+  <div class="industry-row" id="ind-row">
+    <div class="ind-card active" data-fill="Source 100 kg eggshell waste for EcoCal under ₹5000 near Whitefield, Bangalore" data-color="#10b981" data-cat="eggshell_waste"><span class="em">♻</span><span class="nm">Circular Eco</span></div>
+    <div class="ind-card" data-fill="Order 10 kg fresh vegetables under ₹2000 Koramangala, Bangalore" data-color="#f59e0b" data-cat="vegetables"><span class="em">🍅</span><span class="nm">Restaurant</span></div>
+    <div class="ind-card" data-fill="Source aluminum metal sheets 50 kg under ₹20000 Peenya, Bangalore" data-color="#3b82f6" data-cat="metals"><span class="em">🔩</span><span class="nm">Manufacturing</span></div>
+    <div class="ind-card" data-fill="Buy printer ink cartridges 10 units under ₹2000 MG Road, Bangalore" data-color="#8b5cf6" data-cat="stationery"><span class="em">🖨</span><span class="nm">Office</span></div>
+    <div class="ind-card" data-fill="Restock coffee beans 20 kg under ₹8000 Indiranagar, Bangalore" data-color="#d97706" data-cat="beverages"><span class="em">☕</span><span class="nm">Retail/Cafe</span></div>
+    <div class="ind-card" data-fill="Order surgical gloves 500 units under ₹3000 Koramangala, Bangalore" data-color="#06b6d4" data-cat="medical_supplies"><span class="em">💊</span><span class="nm">Healthcare</span></div>
+    <div class="ind-card" data-fill="Source cement 100 bags under ₹35000 Hebbal, Bangalore" data-color="#ea580c" data-cat="cement"><span class="em">🏗</span><span class="nm">Construction</span></div>
+    <div class="ind-card" data-fill="Order urea fertilizer 50 kg under ₹2000 Yelahanka, Bangalore" data-color="#65a30d" data-cat="fertilizers"><span class="em">🌱</span><span class="nm">Agriculture</span></div>
+  </div>
+  <div class="glass-card section visible" id="s-input" style="padding:26px">
+    <div class="card-head">
+      <div class="card-icon accent">💬</div>
+      <div><div class="card-title">Procurement Intent</div><div class="card-sub">Describe what you need in plain English — AI will extract structured intent</div></div>
+      <div class="src-badge" id="src-badge" style="display:none">⚡ AWS Bedrock</div>
+    </div>
+    <textarea id="intent-input" rows="3" placeholder="e.g. Source 100 kg eggshell waste under ₹5000 near Whitefield">Source 100 kg eggshell waste for EcoCal under ₹5000 near Whitefield, Bangalore</textarea>
+    <div class="chips" id="chips">
+      <span class="chip" data-fill="Source 100 kg eggshell waste for EcoCal under ₹5000 near Whitefield, Bangalore">♻ 100kg eggshell ₹5000</span>
+      <span class="chip" data-fill="Order 10 kg vegetables under ₹2000 Koramangala">🍅 Vegetables ₹2000</span>
+      <span class="chip" data-fill="Source aluminum sheets 50 kg under ₹20000 Peenya">🔩 Aluminum ₹20000</span>
+      <span class="chip" data-fill="Buy printer ink cartridges 10 units under ₹2000">🖨 Printer ink ₹2000</span>
+      <span class="chip" data-fill="Restock coffee beans 20 kg under ₹8000 Indiranagar">☕ Coffee ₹8000</span>
+      <span class="chip" data-fill="Order surgical gloves 500 units under ₹3000">💊 Gloves ₹3000</span>
+      <span class="chip" data-fill="Source cement 100 bags under ₹35000 Hebbal">🏗 Cement ₹35000</span>
+      <span class="chip" data-fill="Order urea fertilizer 50 kg under ₹2000 Yelahanka">🌱 Fertilizer ₹2000</span>
+    </div>
+    <div class="btn-row">
+      <div style="position:relative">
+        <button class="btn-primary" id="analyze-btn">⚡ Analyze &amp; Find Suppliers</button>
+        <div class="btn-extra"></div>
+      </div>
+      <button class="btn-ghost" id="reset-btn">↺ Reset</button>
+      <span class="char-count" id="char-count">0 / 300</span>
+    </div>
+  </div>
+  <div class="section" id="s-badges">
+    <div class="badges-strip" id="badges-strip"></div>
+  </div>
+  <div class="glass-card section" id="s-terminal" style="padding:26px">
+    <div class="card-head">
+      <div class="card-icon cyan">🤖</div>
+      <div><div class="card-title">AI Processing Log</div><div class="card-sub">ArthaSetu agent reasoning in real time</div></div>
+    </div>
+    <div class="terminal" id="terminal-body">
+      <div class="term-topbar">
+        <div class="term-dot" style="background:#ff5f57"></div>
+        <div class="term-dot" style="background:#ffbd2e"></div>
+        <div class="term-dot" style="background:#28c840"></div>
+        <span class="term-title">ArthaSetu AI Agent — v1.0</span>
+      </div>
+      <div id="term-lines"></div>
+    </div>
+  </div>
+  <div class="glass-card section" id="s-table" style="padding:26px">
+    <div class="card-head">
+      <div class="card-icon accent">📊</div>
+      <div><div class="card-title">Supplier Comparison</div><div class="card-sub" id="table-sub">AI-ranked suppliers matching your criteria</div></div>
+    </div>
+    <div class="table-wrap">
+      <table id="supplier-table">
+        <thead><tr>
+          <th>Supplier</th><th>Price/Unit</th><th>Available</th><th>Rating</th>
+          <th>Distance</th><th>Total Cost</th><th>Score</th><th>Status</th>
+        </tr></thead>
+        <tbody id="supplier-body"></tbody>
+      </table>
+      <div class="empty-state" id="no-suppliers" style="display:none">😔 No suppliers match your criteria. Try relaxing the budget or quantity.</div>
+    </div>
+  </div>
+  <div class="glass-card section ai-panel" id="s-ai" style="padding:26px">
+    <div class="radar-sweep"></div>
+    <div class="card-head">
+      <div class="card-icon accent">🧠</div>
+      <div><div class="card-title">AI Recommendation</div><div class="card-sub">Claude 3 Sonnet analysis via AWS Bedrock</div></div>
+      <div class="src-badge" style="margin-left:auto"><span class="dot green" style="width:6px;height:6px"></span> Bedrock Analysis</div>
+    </div>
+    <div class="reasoning-text" id="reasoning-text"></div>
+    <div class="stat-grid" id="ai-stats"></div>
+  </div>
+  <div class="glass-card section" id="s-pay" style="padding:26px">
+    <div class="card-head">
+      <div class="card-icon green">💳</div>
+      <div><div class="card-title">Payment Execution</div><div class="card-sub">Autonomous payment via Plural API</div></div>
+    </div>
+    <div class="pay-grid" id="pay-grid"></div>
+    <div id="pay-btn-wrap">
+      <div class="pay-ring"></div><div class="pay-ring"></div><div class="pay-ring"></div>
+      <button id="pay-btn">⚡ Execute Autonomous Payment via Plural</button>
+    </div>
+  </div>
+  <div class="glass-card section" id="s-confirm" style="padding:32px">
+    <div class="confirm-center">
+      <svg class="check-svg" viewBox="0 0 90 90">
+        <circle class="circle-path" cx="45" cy="45" r="40"/>
+        <polyline class="check-path" points="25,45 38,58 65,32"/>
+      </svg>
+      <div class="confirm-title">✅ Order Confirmed</div>
+      <div style="font-size:14px;color:var(--t3);margin-bottom:4px">Autonomous procurement completed successfully</div>
+      <div style="font-size:13px;color:var(--t2)" id="confirm-ordid"></div>
+    </div>
+    <div class="txn-grid" id="txn-grid"></div>
+    <div class="txn-box" id="txn-box">
+      <span id="txn-text"></span>
+      <button class="copy-btn" id="copy-btn">📋 Copy</button>
+    </div>
+    <div class="metric-row">
+      <div class="metric-card"><span class="metric-big">10×</span><div class="metric-lbl">Faster Procurement</div></div>
+      <div class="metric-card"><span class="metric-big">0</span><div class="metric-lbl">Manual Steps</div></div>
+      <div class="metric-card"><span class="metric-big">✓</span><div class="metric-lbl">Audit Trail</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn-outline" id="new-btn">↺ New Procurement</button>
+      <button class="btn-accent" onclick="window.print()">🖨 Print Receipt</button>
+    </div>
+  </div>
+</main>
+<script>
+const API_BASE='http://localhost:5001/api';
+const SUPPLIER_DB={eggshell_waste:[{id:"EGG001",name:"Green Garden Bakery",type:"bakery",price_per_unit:42,unit:"kg",available:150,reliability_rating:4.7,location:"Whitefield",distance_km:3.2,contact_number:"9876543210",full_address:"123 Green St, Whitefield, Bangalore"},{id:"EGG002",name:"The Egg Hub Cloud Kitchen",type:"cloud_kitchen",price_per_unit:45,unit:"kg",available:200,reliability_rating:4.9,location:"Whitefield",distance_km:1.8,contact_number:"9123456789",full_address:"456 Hub Rd, Whitefield, Bangalore"},{id:"EGG003",name:"Sunrise Hotel Catering",type:"hotel",price_per_unit:50,unit:"kg",available:300,reliability_rating:4.5,location:"Marathahalli",distance_km:6,contact_number:"9988776655",full_address:"789 Sunrise Ave, Marathahalli, Bangalore"},{id:"EGG004",name:"Royal Bakers",type:"bakery",price_per_unit:40,unit:"kg",available:120,reliability_rating:4.3,location:"Koramangala",distance_km:8.5,contact_number:"9000011111",full_address:"10 Royal Ln, Koramangala, Bangalore"},{id:"EGG005",name:"Spice Route Restaurant",type:"restaurant",price_per_unit:38,unit:"kg",available:80,reliability_rating:3.9,location:"Indiranagar",distance_km:11.5,contact_number:"9777788888",full_address:"20 Spice Blvd, Indiranagar, Bangalore"}],vegetables:[{id:"VEG001",name:"FreshFarm Vegetables",type:"wholesaler",price_per_unit:18,unit:"kg",available:500,reliability_rating:4.8,location:"Yeshwanthpur",distance_km:4.2,contact_number:"9666655555",full_address:"30 Farm Rd, Yeshwanthpur, Bangalore"},{id:"VEG002",name:"Green Valley Farms",type:"farm_direct",price_per_unit:15,unit:"kg",available:300,reliability_rating:4.5,location:"Hesaraghatta",distance_km:22,contact_number:"9555544444",full_address:"40 Green Valley, Hesaraghatta, Bangalore"},{id:"VEG003",name:"APMC Wholesale Market",type:"market",price_per_unit:12,unit:"kg",available:2000,reliability_rating:4.1,location:"Yeshwanthpur",distance_km:5,contact_number:"9444433333",full_address:"50 Market St, Yeshwanthpur, Bangalore"},{id:"VEG004",name:"OrganicRoots Supplier",type:"organic",price_per_unit:28,unit:"kg",available:150,reliability_rating:4.9,location:"Whitefield",distance_km:14,contact_number:"9333322222",full_address:"60 Organic Ln, Whitefield, Bangalore"},{id:"VEG005",name:"DailyFresh Distribution",type:"distributor",price_per_unit:20,unit:"kg",available:800,reliability_rating:4.3,location:"KR Puram",distance_km:8.5,contact_number:"9222211111",full_address:"70 DailyFresh Rd, KR Puram, Bangalore"}],metals:[{id:"MET001",name:"Peenya Steel Traders",type:"trader",price_per_unit:85,unit:"kg",available:5000,reliability_rating:4.6,location:"Peenya",distance_km:15,contact_number:"9111100000",full_address:"80 Steel Ind, Peenya, Bangalore"},{id:"MET002",name:"Bangalore Metal Works",type:"manufacturer",price_per_unit:78,unit:"kg",available:8000,reliability_rating:4.4,location:"Bommasandra",distance_km:28,contact_number:"9000099999",full_address:"90 Metal Works, Bommasandra, Bangalore"},{id:"MET003",name:"Aluminum India Depot",type:"wholesaler",price_per_unit:92,unit:"kg",available:3000,reliability_rating:4.8,location:"Peenya",distance_km:16,contact_number:"9888877777",full_address:"100 Aluminum Depot, Peenya, Bangalore"},{id:"MET004",name:"Scrap to Sheets Co.",type:"recycler",price_per_unit:65,unit:"kg",available:1500,reliability_rating:3.9,location:"Whitefield",distance_km:22,contact_number:"9777766666",full_address:"110 Scrap Yard, Whitefield, Bangalore"},{id:"MET005",name:"Premium Alloys Ltd",type:"manufacturer",price_per_unit:110,unit:"kg",available:2000,reliability_rating:4.9,location:"Tumkur Rd",distance_km:20,contact_number:"9666655555",full_address:"120 Alloys Park, Tumkur Rd, Bangalore"}],stationery:[{id:"OFF001",name:"OfficeZone Supplies",type:"retailer",price_per_unit:350,unit:"unit",available:200,reliability_rating:4.7,location:"MG Road",distance_km:3,contact_number:"9555544444",full_address:"130 OfficeZone, MG Road, Bangalore"},{id:"OFF002",name:"Staples Business India",type:"chain",price_per_unit:380,unit:"unit",available:500,reliability_rating:4.8,location:"Koramangala",distance_km:5.5,contact_number:"9444433333",full_address:"140 Staples Center, Koramangala, Bangalore"},{id:"OFF003",name:"BulkPrint Distributors",type:"wholesaler",price_per_unit:290,unit:"unit",available:1000,reliability_rating:4.3,location:"Rajajinagar",distance_km:9,contact_number:"9333322222",full_address:"150 BulkPrint, Rajajinagar, Bangalore"},{id:"OFF004",name:"QuickOffice Online",type:"online",price_per_unit:320,unit:"unit",available:300,reliability_rating:4.5,location:"Electronic City",distance_km:20,contact_number:"9222211111",full_address:"160 QuickOffice, Electronic City, Bangalore"}],beverages:[{id:"BEV001",name:"Coorg Coffee Estate",type:"estate",price_per_unit:380,unit:"kg",available:500,reliability_rating:4.9,location:"Sadashivanagar",distance_km:7,contact_number:"9111100000",full_address:"170 Coffee Estate, Sadashivanagar, Bangalore"},{id:"BEV002",name:"South India Brew Co.",type:"roaster",price_per_unit:420,unit:"kg",available:200,reliability_rating:4.7,location:"Indiranagar",distance_km:4.5,contact_number:"9000099999",full_address:"180 Brew Co, Indiranagar, Bangalore"},{id:"BEV003",name:"Wholesale Tea and Coffee",type:"wholesaler",price_per_unit:340,unit:"kg",available:1000,reliability_rating:4.2,location:"KR Market",distance_km:10,contact_number:"9888877777",full_address:"190 Tea & Coffee Market, KR Market, Bangalore"},{id:"BEV004",name:"Plantation Fresh Exports",type:"exporter",price_per_unit:460,unit:"kg",available:2000,reliability_rating:4.8,location:"Hosur Rd",distance_km:24,contact_number:"9777766666",full_address:"200 Plantation Exports, Hosur Rd, Bangalore"}],medical_supplies:[{id:"MED001",name:"MedLine Distributors",type:"distributor",price_per_unit:5,unit:"unit",available:10000,reliability_rating:4.9,location:"Rajajinagar",distance_km:8,contact_number:"9666655555",full_address:"210 MedLine Dist, Rajajinagar, Bangalore"},{id:"MED002",name:"Apollo Pharmacy Wholesale",type:"pharmacy",price_per_unit:6,unit:"unit",available:50000,reliability_rating:4.8,location:"Koramangala",distance_km:5,contact_number:"9555544444",full_address:"220 Apollo Pharma, Koramangala, Bangalore"},{id:"MED003",name:"HealthFirst Supplies",type:"wholesaler",price_per_unit:4,unit:"unit",available:20000,reliability_rating:4.3,location:"Peenya",distance_km:14,contact_number:"9444433333",full_address:"230 HealthFirst, Peenya, Bangalore"}],cement:[{id:"CEM001",name:"UltraTech Cement Depot",type:"brand_dealer",price_per_unit:340,unit:"bag",available:5000,reliability_rating:4.9,location:"Tumkur Rd",distance_km:18,contact_number:"9333322222",full_address:"240 UltraTech Depot, Tumkur Rd, Bangalore"},{id:"CEM002",name:"ACC Cement Store",type:"brand_dealer",price_per_unit:330,unit:"bag",available:3000,reliability_rating:4.7,location:"Peenya",distance_km:15,contact_number:"9222211111",full_address:"250 ACC Store, Peenya, Bangalore"},{id:"CEM003",name:"Local Building Materials",type:"local_dealer",price_per_unit:315,unit:"bag",available:1000,reliability_rating:4.1,location:"Hebbal",distance_km:12,contact_number:"9111100000",full_address:"260 Local Bldg, Hebbal, Bangalore"}],fertilizers:[{id:"AGR001",name:"Krishak Agro Supplies",type:"agro_dealer",price_per_unit:38,unit:"kg",available:10000,reliability_rating:4.6,location:"Yelahanka",distance_km:20,contact_number:"9000099999",full_address:"270 Krishak Agro, Yelahanka, Bangalore"},{id:"AGR002",name:"IFFCO Cooperative",type:"cooperative",price_per_unit:35,unit:"kg",available:50000,reliability_rating:4.8,location:"Tumkur Rd",distance_km:25,contact_number:"9888877777",full_address:"280 IFFCO Co-op, Tumkur Rd, Bangalore"},{id:"AGR003",name:"Green Growth Agri",type:"wholesaler",price_per_unit:42,unit:"kg",available:5000,reliability_rating:4.4,location:"Doddaballapur",distance_km:35,contact_number:"9777766666",full_address:"290 Green Growth, Doddaballapur, Bangalore"}],dairy:[{id:"DAI001",name:"Nandini Dairy Co-op",type:"cooperative",price_per_unit:62,unit:"L",available:500,reliability_rating:4.9,location:"Rajajinagar",distance_km:6,contact_number:"9666655555",full_address:"300 Nandini Dairy, Rajajinagar, Bangalore"},{id:"DAI002",name:"Heritage Fresh Dairy",type:"brand",price_per_unit:68,unit:"L",available:300,reliability_rating:4.7,location:"Electronic City",distance_km:18,contact_number:"9555544444",full_address:"310 Heritage Dairy, Electronic City, Bangalore"},{id:"DAI003",name:"Local Paneer Factory",type:"manufacturer",price_per_unit:280,unit:"kg",available:100,reliability_rating:4.2,location:"Peenya",distance_km:12,contact_number:"9444433333",full_address:"320 Paneer Factory, Peenya, Bangalore"}]};
+
+const CMAP={vegetable:"vegetables",tomato:"vegetables",onion:"vegetables",potato:"vegetables",milk:"dairy",paneer:"dairy",curd:"dairy",butter:"dairy",ghee:"dairy",aluminum:"metals",aluminium:"metals",steel:"metals",iron:"metals",copper:"metals","printer ink":"stationery",ink:"stationery",paper:"stationery",cartridge:"stationery",toner:"stationery",coffee:"beverages",tea:"beverages",eggshell:"eggshell_waste","egg shell":"eggshell_waste",egg:"eggshell_waste",glove:"medical_supplies",gloves:"medical_supplies",sanitizer:"medical_supplies",mask:"medical_supplies",cement:"cement",concrete:"cement",brick:"cement",fertilizer:"fertilizers",urea:"fertilizers",seed:"fertilizers"};
+const IMAP={vegetables:"Restaurant",dairy:"Restaurant",metals:"Manufacturing",stationery:"Office",beverages:"Retail/Cafe",eggshell_waste:"Circular Economy",medical_supplies:"Healthcare",cement:"Construction",fertilizers:"Agriculture"};
+const ICOLORS={"Restaurant":"#f59e0b","Manufacturing":"#3b82f6","Office":"#8b5cf6","Retail/Cafe":"#d97706","Circular Economy":"#10b981","Healthcare":"#06b6d4","Construction":"#ea580c","Agriculture":"#65a30d"};
+
+function fmt(n){return Math.round(n).toLocaleString('en-IN')}
+function stars(r){const f=Math.floor(r),h=r%1>=.5?1:0;return '★'.repeat(f)+( h?'½':'')+`<span style="opacity:.3">${'★'.repeat(5-f-h)}</span>`}
+function detectCat(t){const l=t.toLowerCase();for(const k of Object.keys(CMAP).filter(x=>x.includes(' '))){if(l.includes(k))return CMAP[k]}for(const[k,v]of Object.entries(CMAP)){if(l.includes(k))return v}return'eggshell_waste'}
+
+class StarField{
+  constructor(c){this.c=c;this.ctx=c.getContext('2d');this.stars=[];this.mx=0;this.my=0;this.sw=null;this.swT=0;this.resize();window.addEventListener('resize',()=>this.resize());window.addEventListener('mousemove',e=>{this.mx=e.clientX;this.my=e.clientY})}
+  resize(){this.c.width=innerWidth;this.c.height=innerHeight;this.init()}
+  init(){this.stars=[];for(let i=0;i<250;i++){const d=Math.random()<.33?0:Math.random()<.5?1:2;this.stars.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.3+Math.random()*1.8*(d+1)/2,a:Math.random(),da:.003+Math.random()*.007,d,ox:Math.random()*innerWidth,oy:Math.random()*innerHeight})}}
+  shoot(){if(!this.sw&&Math.random()<.008){this.sw={x:Math.random()*innerWidth,y:0,vx:(Math.random()-.5)*6,vy:3+Math.random()*4,a:1,len:120}}}
+  update(){this.stars.forEach(s=>{s.a+=s.da;if(s.a>1||s.a<0)s.da*=-1});const px=this.mx*.02,py=this.my*.02;this.stars.forEach(s=>{if(s.d===0){s.x=s.ox+px*.5;s.y=s.oy+py*.5}else if(s.d===1){s.x=s.ox+px;s.y=s.oy+py}else{s.x=s.ox+px*2;s.y=s.oy+py*2}});if(this.sw){this.sw.x+=this.sw.vx;this.sw.y+=this.sw.vy;this.sw.a-=.025;if(this.sw.a<=0)this.sw=null}this.shoot()}
+  draw(){const ctx=this.ctx;ctx.clearRect(0,0,this.c.width,this.c.height);this.stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${s.a*.8})`;ctx.fill()});if(this.sw){const s=this.sw;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.vx*s.len*.1,s.y-s.vy*s.len*.1);ctx.strokeStyle=`rgba(255,255,255,${s.a*.7})`;ctx.lineWidth=1.5;ctx.stroke()}}
+  animate(){this.update();this.draw();requestAnimationFrame(()=>this.animate())}
+}
+
+class ParticleSystem{
+  constructor(c){this.c=c;this.ctx=c.getContext('2d');this.pts=[];this.conf=[];this.running=true;this.resize();window.addEventListener('resize',()=>this.resize())}
+  resize(){this.c.width=innerWidth;this.c.height=innerHeight;this.init()}
+  init(){this.pts=[];for(let i=0;i<70;i++)this.pts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:2+Math.random()*3,a:.05+Math.random()*.1,shape:['circle','tri'][Math.floor(Math.random()*2)]})}
+  triggerConfetti(){const cx=innerWidth/2,cy=innerHeight*.4;const cols=['#6366f1','#06b6d4','#10b981','#f59e0b','#ef4444','#a855f7'];for(let i=0;i<200;i++){this.conf.push({x:cx+(Math.random()-.5)*80,y:cy+(Math.random()-.5)*80,vx:(Math.random()-.5)*16,vy:-12-Math.random()*10,g:.35,drag:.97,rot:Math.random()*360,rs:(Math.random()-.5)*8,w:6+Math.random()*8,h:4+Math.random()*5,col:cols[Math.floor(Math.random()*cols.length)],life:1})}setTimeout(()=>{this.conf=[]},3500)}
+  update(){this.pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=innerWidth;if(p.x>innerWidth)p.x=0;if(p.y<0)p.y=innerHeight;if(p.y>innerHeight)p.y=0});this.conf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=p.drag;p.vy*=p.drag;p.rot+=p.rs;p.life-=.008});this.conf=this.conf.filter(p=>p.life>0)}
+  draw(){const ctx=this.ctx;ctx.clearRect(0,0,this.c.width,this.c.height);const ac=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#6366f1';this.pts.forEach(p=>{ctx.save();ctx.globalAlpha=p.a;ctx.fillStyle=ac;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.restore()});this.conf.forEach(p=>{ctx.save();ctx.globalAlpha=p.life;ctx.fillStyle=p.col;ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()})}
+  animate(){this.update();this.draw();requestAnimationFrame(()=>this.animate())}
+}
+
+class TypeWriter{
+  constructor(el,spd=25){this.el=el;this.spd=spd}
+  write(txt){return new Promise(res=>{let i=0;this.el.textContent='';const t=setInterval(()=>{this.el.textContent+=txt[i++];if(i>=txt.length){clearInterval(t);res()}},this.spd)})}
+}
+
+class CountUp{
+  constructor(el,end,dur=1200,pre='',suf=''){this.el=el;this.end=end;this.dur=dur;this.pre=pre;this.suf=suf}
+  start(){const s=performance.now();const run=now=>{const p=Math.min((now-s)/this.dur,1);const v=p<1?this.end*(1-Math.pow(1-p,3)):this.end;this.el.textContent=this.pre+fmt(v)+this.suf;if(p<1)requestAnimationFrame(run)};requestAnimationFrame(run)}
+}
+
+class TerminalLog{
+  constructor(cont){this.cont=cont}
+  clear(){this.cont.innerHTML=''}
+  async addLine(html,cls='',delay=0){if(delay)await new Promise(r=>setTimeout(r,delay));const d=document.createElement('div');d.className='term-line '+(cls||'');d.innerHTML=html;this.cont.appendChild(d);this.cont.parentElement.scrollTop=this.cont.parentElement.scrollHeight;return d}
+}
+
+class ScoringEngine{
+  score(suppliers,qty,maxPPU){
+    const el=suppliers.filter(s=>s.available>=qty&&s.price_per_unit<=maxPPU&&s.reliability_rating>=4.0);
+    if(!el.length)return[];
+    const ps=el.map(s=>s.price_per_unit),rs=el.map(s=>s.reliability_rating),as=el.map(s=>s.available),ds=el.map(s=>s.distance_km);
+    const mn=(a)=>Math.min(...a),mx=(a)=>Math.max(...a);
+    const norm=(v,mn,mx,inv)=>mx===mn?100:(inv?(mx-v)/(mx-mn):(v-mn)/(mx-mn))*100;
+    return el.map(s=>({...s,score:parseFloat((norm(s.price_per_unit,mn(ps),mx(ps),true)*.4+norm(s.reliability_rating,mn(rs),mx(rs),false)*.3+norm(s.available,mn(as),mx(as),false)*.2+norm(s.distance_km,mn(ds),mx(ds),true)*.1).toFixed(1)),total_cost:s.price_per_unit*qty})).sort((a,b)=>b.score-a.score).map((s,i)=>({...s,status:i===0?'BEST':s.score>=65?'GOOD':'FAIR'}));
+  }
+}
+
+class API{
+  async health(){try{const r=await fetch(`${API_BASE}/health`,{signal:AbortSignal.timeout(3000)});return r.ok?(await r.json()):null}catch{return null}}
+  async parseIntent(input){const r=await fetch(`${API_BASE}/parse-intent`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_input:input}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('Parse failed');return(await r.json()).intent}
+  async rankSuppliers(intent){const r=await fetch(`${API_BASE}/rank-suppliers`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({intent}),signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error('Rank failed');return r.json()}
+  async pay(supplierId,amount,procId,intent){const r=await fetch(`${API_BASE}/pay`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supplier_id:supplierId,amount,procurement_id:procId,intent}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('Pay failed');return r.json()}
+}
+
+class StepManager{
+  constructor(){this.cur=1}
+  set(n){[1,2,3,4].forEach(i=>{const d=document.getElementById(`sd${i}`),l=document.getElementById(`sl${i}`);d.className='step-dot'+(i<n?' done':i===n?' active':'');if(d.classList.contains('done')){d.innerHTML='✓'}else if(d.classList.contains('active')){d.innerHTML=`<div class="step-ring"></div>${i}`}else{d.textContent=i}if(l){l.className='step-line'+(i<n?' done':'')}});this.cur=n}
+}
+
+class CardTilt{
+  attach(card){card.addEventListener('mousemove',e=>{const rc=card.getBoundingClientRect(),dx=(e.clientX-rc.left-rc.width/2)/(rc.width/2),dy=(e.clientY-rc.top-rc.height/2)/(rc.height/2);card.style.transform=`perspective(1000px) rotateX(${-dy*7}deg) rotateY(${dx*7}deg) translateZ(18px) scale(1.02)`;card.style.background=`radial-gradient(circle at ${((e.clientX-rc.left)/rc.width)*100}% ${((e.clientY-rc.top)/rc.height)*100}%,rgba(255,255,255,.06),rgba(13,18,35,.88) 60%)`;card.style.boxShadow=`0 0 0 1px var(--accent) inset,0 30px 60px rgba(0,0,0,.5),0 0 120px var(--accent-glow)`});card.addEventListener('mouseleave',()=>{card.style.transform='';card.style.background='';card.style.boxShadow=''})}
+  attachAll(){document.querySelectorAll('.glass-card').forEach(c=>this.attach(c))}
+}
+
+class ArthaSetu{
+  constructor(){
+    this.sf=new StarField(document.getElementById('starfield'));
+    this.ps=new ParticleSystem(document.getElementById('particles'));
+    this.scoring=new ScoringEngine();
+    this.api=new API();
+    this.steps=new StepManager();
+    this.tilt=new CardTilt();
+    this.state={intent:null,suppliers:[],recommended:null,result:null,payData:null};
+    this.backendOnline=false;
+  }
+  async init(){
+    this.sf.animate();this.ps.animate();this.tilt.attachAll();
+    this.bindAll();
+    this.updateChar();
+    const h=await this.api.health();
+    this.backendOnline=!!h;
+    if(!h){document.getElementById('demo-banner').style.display='block'}
+    document.getElementById('dot-bedrock').className='dot '+(h?.bedrock?'green':'red');
+    document.getElementById('dot-plural').className='dot '+(h?.plural?'green':'amber');
+  }
+  bindAll(){
+    document.getElementById('analyze-btn').addEventListener('click',()=>this.runFlow());
+    document.getElementById('reset-btn').addEventListener('click',()=>this.reset());
+    document.getElementById('pay-btn').addEventListener('click',()=>this.executePayment());
+    document.getElementById('new-btn').addEventListener('click',()=>this.reset());
+    document.getElementById('copy-btn').addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('txn-text').textContent);document.getElementById('copy-btn').textContent='✓ Copied!'});
+    document.getElementById('intent-input').addEventListener('input',()=>this.updateChar());
+    document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{document.getElementById('intent-input').value=c.dataset.fill;this.updateChar()}));
+    document.querySelectorAll('.ind-card').forEach(c=>c.addEventListener('click',()=>this.selectIndustry(c)));
+  }
+  updateChar(){const v=document.getElementById('intent-input').value;document.getElementById('char-count').textContent=`${v.length} / 300`}
+  selectIndustry(card){
+    document.querySelectorAll('.ind-card').forEach(c=>c.classList.remove('active'));
+    card.classList.add('active');
+    card.style.animation='none';setTimeout(()=>card.style.animation='',300);
+    document.getElementById('intent-input').value=card.dataset.fill;
+    this.updateChar();
+    const col=card.dataset.color||'#6366f1';
+    document.documentElement.style.setProperty('--accent',col);
+    document.documentElement.style.setProperty('--accent-glow',col.replace('#','')==col?col:`${col}59`);
+  }
+  show(id){const el=document.getElementById(id);el.classList.add('visible');el.style.animation='none';void el.offsetWidth;el.style.animation=''}
+  hide(id){document.getElementById(id).classList.remove('visible')}
+  showErr(msg){const b=document.getElementById('err-box');b.textContent=msg;b.style.display='block';setTimeout(()=>b.style.display='none',5000)}
+  localParse(input){
+    const l=input.toLowerCase();
+    const cat=detectCat(input);
+    const qm=input.match(/(\d+)\s*(kg|l|litre|liter|unit|units|bag|bags)/i);
+    const bm=input.match(/(?:under|below|within|₹|rs\.?)\s*([\d,]+)/i);
+    const locm=input.match(/(?:near|in|at)\s+([A-Za-z\s]+?)(?:,|$)/i);
+    const qty=qm?parseInt(qm[1]):100;
+    const budget=bm?parseInt(bm[1].replace(/,/g,'')):5000;
+    const loc=locm?locm[1].trim():'Bangalore';
+    const unit=qm?qm[2].toLowerCase().replace(/s$/,''):'kg';
+    const itemm=input.match(/(?:source|procure|buy|order|get)\s+\d+\s*\w+\s+([a-zA-Z\s]+?)(?:\s+(?:for|under|below))/i);
+    const item=itemm?itemm[1].trim():cat.replace(/_/g,' ');
+    return{item,quantity:qty,unit,max_budget_inr:budget,max_price_per_unit:Math.floor(budget/qty),location_preference:loc,category:cat,industry:IMAP[cat]||'General',source:'local'};
+  }
+  localRank(intent){
+    const pool=SUPPLIER_DB[intent.category]||Object.values(SUPPLIER_DB).flat();
+    const scored=this.scoring.score(pool,intent.quantity,intent.max_price_per_unit);
+    if(!scored.length)return{suppliers:[],recommended:null,ai_result:{reasoning:'No suppliers found matching your criteria.'}};
+    const best=scored[0];
+    
+    // Ensure all local mock suppliers have contact + address if they don't already
+    scored.forEach(s => {
+      s.contact_number = s.contact_number || ('+91 9' + Math.floor(100000000 + Math.random() * 900000000));
+      s.full_address = s.full_address || (`No. ${Math.floor(Math.random()*100)}, Industrial Layout, ${s.location}, Bangalore 5600${Math.floor(Math.random()*90)+10}`);
+    });
+
+    return{success:true,suppliers:scored,recommended:best,ai_result:{recommended_supplier_id:best.id,score:best.score,reasoning:`${best.name} offers the optimal balance of price (₹${best.price_per_unit}/${best.unit}) and reliability (${best.reliability_rating}/5 stars). At just ${best.distance_km}km away in ${best.location}, it ensures timely delivery well within your ₹${intent.max_budget_inr} budget with a savings of ₹${fmt(intent.max_budget_inr-best.total_cost)}.`,total_cost:best.total_cost,savings_vs_budget:intent.max_budget_inr-best.total_cost,source:'local'}};
+  }
+  async runFlow(){
+    const input=document.getElementById('intent-input').value.trim();
+    if(!input)return this.showErr('Please enter a procurement request.');
+    const btn=document.getElementById('analyze-btn');
+    btn.disabled=true;btn.innerHTML='<span class="spin-icon">⟳</span> Analyzing...';
+    this.hide('s-badges');this.hide('s-terminal');this.hide('s-table');this.hide('s-ai');this.hide('s-pay');this.hide('s-confirm');
+    this.steps.set(2);
+    let intent;
+    try{intent=this.backendOnline?await this.api.parseIntent(input):this.localParse(input)}
+    catch(e){intent=this.localParse(input)}
+    this.state.intent=intent;
+    const srcBadge=document.getElementById('src-badge');
+    srcBadge.style.display='flex';srcBadge.textContent=(intent.source==='bedrock'?'⚡ AWS Bedrock':'💡 Smart Parser');
+    this.renderBadges(intent);
+    this.show('s-badges');
+    this.show('s-terminal');
+    const tl=new TerminalLog(document.getElementById('term-lines'));
+    tl.clear();
+    await tl.addLine(`<span class="spin-icon">⟳</span>  Initializing ArthaSetu procurement agent...`,'term-proc',0);
+    await tl.addLine(`✓  Agent ready — ${this.backendOnline?'AWS Bedrock + Plural API connected':'Running in local demo mode'}`,'term-ok',400);
+    await tl.addLine(`<span class="spin-icon">⟳</span>  Parsing natural language procurement request...`,'term-proc',400);
+    await tl.addLine(`✓  Intent parsed successfully [source: ${intent.source||'local'}]`,'term-ok',800);
+    await tl.addLine(`✓  Product detected: <strong>${intent.item}</strong>`,'term-ok',400);
+    await tl.addLine(`✓  Industry identified: <strong>${intent.industry}</strong>`,'term-ok',300);
+    await tl.addLine(`✓  Category mapped → <strong>${intent.category}</strong>`,'term-ok',300);
+    let rankData;
+    try{rankData=this.backendOnline?await this.api.rankSuppliers(intent):this.localRank(intent)}
+    catch(e){rankData=this.localRank(intent)}
+    const total=Object.values(SUPPLIER_DB).flat().length;
+    await tl.addLine(`<span class="spin-icon">⟳</span>  Scanning ${total} registered suppliers...`,'term-proc',200);
+    await tl.addLine(`✓  ${rankData.suppliers.length} suppliers match your criteria`,'term-ok',600);
+    await tl.addLine(`<span class="spin-icon">⟳</span>  Running weighted scoring algorithm...`,'term-proc',300);
+    await tl.addLine(`&nbsp;&nbsp;&nbsp;├─ Price weight:        40%`,'term-sep',300);
+    await tl.addLine(`&nbsp;&nbsp;&nbsp;├─ Reliability weight:  30%`,'term-sep',100);
+    await tl.addLine(`&nbsp;&nbsp;&nbsp;├─ Availability weight: 20%`,'term-sep',100);
+    await tl.addLine(`&nbsp;&nbsp;&nbsp;└─ Distance weight:     10%`,'term-sep',100);
+    await tl.addLine(`✓  Scoring complete — results ranked`,'term-ok',300);
+    await tl.addLine(`<span class="spin-icon">⟳</span>  ${this.backendOnline?'Calling AWS Bedrock Claude-3-Sonnet...':'Running local recommendation engine...'}`,'term-proc',300);
+    await tl.addLine(`✓  Recommendation generated`,'term-ok',600);
+    await tl.addLine(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,'term-sep',200);
+    const rec=rankData.recommended;
+    if(rec){
+      await tl.addLine(`✓  SUPPLIER SELECTED: ${rec.name}`,'term-hi',100);
+      await tl.addLine(`✓  TOTAL COST: ₹${fmt(rankData.ai_result?.total_cost||rec.total_cost)}`,'term-ok',200);
+      await tl.addLine(`✓  SAVINGS: ₹${fmt(rankData.ai_result?.savings_vs_budget||0)} under budget`,'term-ok',200);
+    }
+    await tl.addLine(`<span class="spin-icon">⟳</span>  Preparing payment order via Plural API...`,'term-proc',300);
+    await tl.addLine(`✓  Payment ready — awaiting authorization`,'term-ok',400);
+    await tl.addLine(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,'term-sep',200);
+    const cursor=document.createElement('span');cursor.className='term-cursor';document.getElementById('term-lines').appendChild(cursor);
+    this.state.suppliers=rankData.suppliers;this.state.recommended=rankData.recommended;this.state.result=rankData.ai_result;
+    this.renderTable(rankData.suppliers,intent.unit||'kg');
+    this.renderAI(rankData);
+    this.renderPayment(rankData,intent);
+    this.show('s-table');this.show('s-ai');this.show('s-pay');
+    this.tilt.attachAll();
+    this.steps.set(3);
+    btn.disabled=false;btn.innerHTML='⚡ Analyze &amp; Find Suppliers';
+    setTimeout(()=>document.getElementById('s-table').scrollIntoView({behavior:'smooth',block:'start'}),800);
+  }
+  renderBadges(intent){
+    const strip=document.getElementById('badges-strip');strip.innerHTML='';
+    const items=[['🏭','Industry',intent.industry],['📦','Product',intent.item],['🗂','Category',intent.category?.replace(/_/g,' ')],['💰','Budget',`₹${fmt(intent.max_budget_inr)}`],['📍','Location',intent.location_preference],['⚖','Quantity',`${intent.quantity} ${intent.unit}`]];
+    items.forEach((b,i)=>{const el=document.createElement('div');el.className='badge';el.style.animationDelay=`${i*60}ms`;el.innerHTML=`${b[0]} <strong>${b[1]}:</strong> ${b[2]}`;strip.appendChild(el)});
+  }
+  renderTable(suppliers,unit){
+    const tb=document.getElementById('supplier-body');tb.innerHTML='';
+    document.getElementById('no-suppliers').style.display=suppliers.length?'none':'block';
+    document.getElementById('table-sub').textContent=`${suppliers.length} AI-ranked suppliers — sorted by weighted score`;
+    suppliers.forEach((s,i)=>{
+      const tr=document.createElement('tr');
+      tr.className=s.status==='BEST'?'best-row':'';
+      tr.style.animationDelay=`${i*120}ms`;
+      const tot=s.total_cost||(s.price_per_unit*(this.state.intent?.quantity||100));
+      tr.innerHTML=`<td>
+      <div class="s-name">${s.name}</div>
+      <div class="s-meta">${s.type} · ${s.location}</div>
+      ${s.contact_number ? `<div class="s-contact">📞 ${s.contact_number}</div>` : ''}
+      ${s.full_address ? `<div class="s-address">📍 ${s.full_address}</div>` : ''}
+    </td>
+    <td><div class="s-val">₹${s.price_per_unit}/${s.unit}</div></td><td>${fmt(s.available)} ${unit}</td><td><span class="stars">${stars(s.reliability_rating)}</span><br><span style="font-size:11px;color:var(--t3)">${s.reliability_rating}/5</span></td><td>${s.distance_km}km</td><td style="color:var(--t1);font-weight:600">₹${fmt(tot)}</td><td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" data-score="${s.score}"></div></div><div class="score-num">${s.score}</div></div></td><td><span class="status-badge ${s.status.toLowerCase()}">${s.status}</span></td>`;
+      tb.appendChild(tr);
+    });
+    setTimeout(()=>document.querySelectorAll('.score-fill').forEach(b=>{b.style.width=b.dataset.score+'%'}),200);
+  }
+  renderAI(data){
+    const ai=data.ai_result,rec=data.recommended;if(!ai||!rec)return;
+    const txt=document.getElementById('reasoning-text');txt.textContent='';
+    const tw=new TypeWriter(txt,22);tw.write(ai.reasoning||'AI analysis complete.');
+    const sg=document.getElementById('ai-stats');sg.innerHTML='';
+    const cols=[['Supplier',rec.name,true],['Total Cost',`₹${fmt(ai.total_cost||rec.total_cost)}`,false],['Savings',`₹${fmt(ai.savings_vs_budget||0)}`,false],['Rating',`${rec.reliability_rating}/5`,false],['Distance',`${rec.distance_km}km`,false],['AI Score',ai.score||rec.score,false]];
+    cols.forEach(([l,v,full])=>{const d=document.createElement('div');d.className='stat-card';d.innerHTML=`<div class="stat-label">${l}</div><div class="stat-value" style="${full?'font-size:13px':''}">${v}</div>`;sg.appendChild(d)});
+  }
+  renderPayment(data,intent){
+    const rec=data.recommended,ai=data.ai_result;if(!rec)return;
+    const tot=ai?.total_cost||rec.total_cost;
+    const pg=document.getElementById('pay-grid');
+    const fields=[['Supplier',rec.name],['Item',`${intent.quantity} ${intent.unit} ${intent.item}`],['Unit Price',`₹${rec.price_per_unit}/${rec.unit}`],['Total Amount',`₹${fmt(tot)}`],['Payment Method','Plural API (NetBanking/UPI)'],['Procurement ID',`EC-${Date.now().toString().slice(-6)}`]];
+    pg.innerHTML=fields.map(([l,v])=>`<div class="pay-field"><label>${l}</label><div class="val">${v}</div></div>`).join('');
+    document.getElementById('pay-btn').textContent=`⚡ Execute Autonomous Payment — ₹${fmt(tot)} via Plural`;
+    this.state.payAmount=tot;this.state.supplierId=rec.id;
+  }
+  async executePayment(){
+    const btn=document.getElementById('pay-btn');
+    btn.style.borderRadius='50%';btn.style.width='64px';btn.style.transition='all .4s';btn.innerHTML='<div class="cube"><div class="face f"></div><div class="face b"></div><div class="face l"></div><div class="face r"></div><div class="face t"></div><div class="face bo"></div></div>';
+    let payData;
+    try{
+      if(this.backendOnline){payData=await this.api.pay(this.state.supplierId,this.state.payAmount,`EC-${Date.now()}`,this.state.intent)}
+      else throw new Error('offline');
+    }catch{
+      await new Promise(r=>setTimeout(r,1400));
+      const d=new Date().toISOString().slice(0,10).replace(/-/g,'');
+      const r=Math.random().toString(36).slice(2,6).toUpperCase();
+      payData={success:true,order_id:`ORD-${Date.now()}`,plural_txn_id:`PLR-${d}-${r}`,plural_order_id:`PLRORD-${r}`,amount:this.state.payAmount,currency:'INR',supplier:this.state.recommended?.name,status:'SUCCESS',timestamp:new Date().toISOString(),mode:'simulation'};
+    }
+    btn.style.width='100%';btn.style.borderRadius='16px';btn.innerHTML='✓ Payment Processed — Confirming...';btn.style.background='linear-gradient(135deg,#10b981,#059669)';
+    await new Promise(r=>setTimeout(r,900));
+    this.state.payData=payData;
+    this.hide('s-pay');this.show('s-confirm');
+    this.ps.triggerConfetti();
+    this.steps.set(4);
+    this.renderConfirmation(payData);
+    document.getElementById('s-confirm').scrollIntoView({behavior:'smooth'});
+  }
+  renderConfirmation(p){
+    document.getElementById('confirm-ordid').textContent=`Order ID: ${p.order_id}`;
+    const intent=this.state.intent,rec=this.state.recommended;
+    const tg=document.getElementById('txn-grid');
+    const cells=[['Supplier',rec?.name||p.supplier],['Item & Qty',`${intent?.quantity||''} ${intent?.unit||''} ${intent?.item||''}`],['Amount',`₹${fmt(p.amount)}`],['Method','Plural NetBanking'],['Status',`<span style="color:var(--green);font-weight:700">✅ ${p.status}</span>`],['Timestamp',new Date(p.timestamp).toLocaleString('en-IN')],['Mode',p.mode==='simulation'?'⚡ Simulation':'🔴 Live'],['Savings',`₹${fmt((this.state.intent?.max_budget_inr||0)-p.amount)}`]];
+    tg.innerHTML=cells.map(([l,v])=>`<div class="txn-cell"><label>${l}</label><div class="val">${v}</div></div>`).join('');
+    document.getElementById('txn-text').textContent=`Plural Txn: ${p.plural_txn_id} | Order: ${p.order_id} | Status: ${p.status}`;
+    document.getElementById('copy-btn').textContent='📋 Copy';
+  }
+  reset(){
+    ['s-badges','s-terminal','s-table','s-ai','s-pay','s-confirm'].forEach(id=>this.hide(id));
+    document.getElementById('intent-input').value='Source 100 kg eggshell waste for EcoCal under ₹5000 near Whitefield, Bangalore';
+    this.updateChar();this.steps.set(1);document.getElementById('err-box').style.display='none';
+    document.documentElement.style.setProperty('--accent','#6366f1');
+    document.documentElement.style.setProperty('--accent-glow','rgba(99,102,241,.35)');
+    const btn=document.getElementById('analyze-btn');btn.disabled=false;btn.innerHTML='⚡ Analyze &amp; Find Suppliers';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+window.addEventListener('load',()=>{const app=new ArthaSetu();app.init();window.__app=app});
+</script>
+</body>
+</html>
